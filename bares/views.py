@@ -1,8 +1,12 @@
+from urllib import request
+
+from IPython import terminal
 from django.http import HttpResponse, HttpResponseNotFound
 from django.utils.html import escape
 from django.shortcuts import render
 from . import datos
 
+BARRIOS = ("La Viña", "El Populo", "Santa Maria")
 
 def portada(request):
     contexto = {"bares": datos.listar_bares()}
@@ -32,21 +36,16 @@ def inspector(request):
 
 
 def buscar(request):
-    valores = request.GET.getlist("q")
-    termino = valores[0].strip().casefold() if valores else ""
+    termino = request.GET.get("q", "").strip()
 
-    if termino == "":
-        return HttpResponse(
-            "Escribe un término de búsqueda: /bares/buscar/?q=camarones"
-        )
+    if termino:
+        resultados = datos.buscar_bares(termino)
+    else:
+        resultados = datos.listar_bares()
 
-    aviso = ""
-    if len(valores) > 1:
-        aviso = "<p>El parámetro q llegó repetido; solo se atiende al primero.</p>"
+    contexto = {"resultado": resultados, "q": termino}
 
-    return HttpResponse(
-        f"{aviso}<p>Buscando «{escape(termino)}»...</p>"
-    )
+    return render(request, "bares/buscar.html", contexto)
 
 # def buscar(request):
 #     termino = request.GET.get("q", "").strip()
@@ -63,8 +62,66 @@ def detalle(request, pk):
         return HttpResponseNotFound(
             "No hay ningún bar con ese identificador."
         )
-    return render(request, "bares/detalle.html", {"bar": bar})
+    otros_bares = [
+        otro
+        for otro in datos.bares_por_barrio(bar["barrio"])
+        if otro["id"] != bar["id"]
+    ]
+    return render(
+        request,
+        "bares/detalle.html",
+        {"bar": bar, "otros_bares": otros_bares},
+    )
 
 
 def plato(request, pk):
     return HttpResponse(f"El plato estrella del bar {pk}")
+
+
+def validar_sugerencia(valores):
+    """Devuelve la lista de errores de una sugerencia; vacía si es válida."""
+    errores = []
+
+    if valores["nombre"] == "":
+        errores.append("Escribe el nombre del bar.")
+
+    if valores["barrio"] not in BARRIOS:
+        errores.append("Elige un barrio de la lista.")
+
+    try:
+        precio = float(valores["precio"].replace(",", "."))
+    except ValueError:
+        precio = None
+    if precio is None or not 1 <= precio <= 100:
+        errores.append("El precio medio debe ser un número entre 1 y 100.")
+
+    return errores
+
+
+def sugerir(request):
+    valores = {"nombre": "", "barrio": "", "precio": "", "comentario": ""}
+    errores = []
+    resumen = None
+
+    if request.method == "POST":
+        valores["nombre"] = request.POST.get("nombre", "").strip()
+        valores["barrio"] = request.POST.get("barrio", "").strip()
+        valores["precio"] = request.POST.get("precio", "").strip()
+        valores["comentario"] = request.POST.get("comentario", "").strip()
+
+        errores = validar_sugerencia(valores)
+
+        if not errores:
+            resumen = {
+                "nombre": valores["nombre"],
+                "barrio": valores["barrio"],
+                "precio": float(valores["precio"].replace(",", ".")),
+            }
+
+    contexto = {
+        "valores": valores,
+        "errores": errores,
+        "resumen": resumen,
+        "barrios": BARRIOS,
+    }
+    return render(request, "bares/sugerir.html", contexto)

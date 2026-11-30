@@ -1,0 +1,86 @@
+{% extends "base.html" %} {% block titulo %}Sugerir un bar — De tapeo por
+Cádiz{% endblock %} {% block contenido %}
+<h1>Sugerir un bar</h1>
+
+{% if errores %}
+
+<h2>Revisa los datos</h2>
+
+<ul>
+  {% for error in errores %}
+
+  <li>{{ error }}</li>
+  {% endfor %}
+</ul>
+{% endif %}
+
+<form method="post">
+  {% csrf_token %}
+
+  <label for="nombre">Nombre del bar</label>
+
+  <input
+    type="text"
+    id="nombre"
+    name="nombre"
+    required
+    value="{{ valores.nombre }}"
+  />
+
+  <label for="barrio">Barrio</label>
+
+  <select id="barrio" name="barrio" required>
+    <option value="">Elige un barrio</option>
+    {% for barrio in barrios %}
+
+    <option
+      value="{{ barrio }}"
+      {%
+      if
+      barrio=""
+      ="valores.barrio"
+      %}selected{%
+      endif
+      %}
+    >
+      {{ barrio }}
+    </option>
+    {% endfor %}
+  </select>
+
+  <label for="precio">Precio medio (€)</label>
+
+  <input
+    type="number"
+    id="precio"
+    name="precio"
+    min="1"
+    max="100"
+    step="any"
+    required
+    value="{{ valores.precio }}"
+  />
+
+  <label for="comentario">Comentario (opcional)</label>
+
+  <textarea id="comentario" name="comentario">
+{{ valores.comentario }}</textarea
+  >
+
+  <button type="submit">Enviar sugerencia</button>
+</form>
+
+{% if resumen %}
+
+<h2>Gracias por la sugerencia</h2>
+
+<p>
+  {{ resumen.nombre }} ({{ resumen.barrio }}), precio medio {{
+  resumen.precio|floatformat:2 }} €.
+</p>
+
+<p>
+  Esta guía no registra nada todavía: las altas de verdad llegan con base de
+  datos en T6.
+</p>
+{% endif %} {% endblock %}

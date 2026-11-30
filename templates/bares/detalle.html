@@ -12,5 +12,13 @@
 
     <p>Para darse un homenaje.</p>
     {% endif %}
+    {% if otros_bares %}
+    <h2>Otros bares de {{ bar.barrio }}</h2>
+    <ul>
+        {% for otro in otros_bares %}
+        <li><a href="{% url 'detalle' otro.id %}">{{ otro.nombre }}</a></li>
+        {% endfor %}
+    </ul>
+    {% endif %}
     <p><a href="{% url 'listado' %}">Volver al listado</a></p>
     {% endblock %}

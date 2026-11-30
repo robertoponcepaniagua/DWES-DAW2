@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block titulo %}Buscar - De tapeo por Cádiz{% endblock  %}
+
+{% block contenido %}
+    <h1>Buscar bares</h1>
+    <form action="{% url 'buscar' %}" method="get">
+        <label for="q">Termino de búsqueda</label>
+        <input type="text" name="q" id="q" value="{{ q }}">
+        <button type="submit">Buscar</button>
+    </form>
+
+
+    {% if q %}
+    
+        <p>{{ resultado|length }} resultado{{ resultado|length|pluralize }} para {{ q }}</p>
+
+    {% else %}
+        <p>Mostrando los {{ resultado|length }} bares de la guia</p>
+    {% endif %}
+
+    <ul>
+        {% for bar in resultado %}
+            <li>
+                <a href="{% url 'detalle' bar.id %}">{{ bar.nombre }} — {{ bar.barrio }}</a>
+            </li>
+        {% empty %}
+            <li>No hay bares (todavía).</li>
+        {% endfor %}
+    </ul>
+{% endblock  %}

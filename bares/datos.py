@@ -37,3 +37,8 @@ def buscar_bares(termino: str) -> list[dict]:
         if termino in bar["nombre"].casefold():
             resultados.append(bar)
     return resultados
+
+
+def bares_por_barrio(barrio: str) -> list[dict]:
+    """Devuelve los bares del barrio indicado."""
+    return [bar for bar in BARES if bar["barrio"] == barrio]

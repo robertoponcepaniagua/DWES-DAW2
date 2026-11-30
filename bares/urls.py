@@ -4,10 +4,9 @@ from . import views
 
 urlpatterns = [
     path("", views.portada, name="portada"),
-    path("bares/", views.listado, name="listado"),
-    path("inspector/", views.inspector, name="inspector"),
-    path("bares/buscar/", views.buscar, name="buscar"),
-    path("bares/<int:pk>/", views.detalle, name="detalle"),
-    path("bares/<int:pk>/plato/", views.plato, name="plato"),
-    path("bares/<int:pk>/", views.detalle, name="detalle")
+    path("listado/", views.listado, name="listado"),
+    path("buscar/", views.buscar, name="buscar"),
+    path("<int:pk>/", views.detalle, name="detalle"),
+    path("<int:pk>/plato/", views.plato, name="plato"),
+    path("sugerir/", views.sugerir, name="sugerir"),
 ]
