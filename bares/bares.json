@@ -1,0 +1,30 @@
+[
+    {
+        "id": 1,
+        "nombre": "Casa Felipe",
+        "barrio": "La Viña",
+        "especialidad": "tortillitas de camarones",
+        "precio": 18
+    },
+    {
+        "id": 2,
+        "nombre": "El Faro",
+        "barrio": "El Pópulo",
+        "especialidad": "choco frito",
+        "precio": 30
+    },
+    {
+        "id": 3,
+        "nombre": "Bar Cañailla",
+        "barrio": "La Viña",
+        "especialidad": "cañailla",
+        "precio": 22
+    },
+    {
+        "id": 4,
+        "nombre": "Mesón del Aprestador",
+        "barrio": "Santa María",
+        "especialidad": "garbanzos con chocos",
+        "precio": 16
+    }
+]

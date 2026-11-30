@@ -1,26 +1,23 @@
 from django.http import HttpResponse, HttpResponseNotFound
 from django.utils.html import escape
 from django.shortcuts import render
-
-
-BARES = [
-    {"id": 1, "nombre": "Casa Felipe", "barrio": "La Viña"},
-    {"id": 2, "nombre": "El Faro", "barrio": "El Pópulo"},
-    {"id": 3, "nombre": "Bar Cañailla", "barrio": "La Viña"},
-]
+from . import datos
 
 
 def portada(request):
-    return HttpResponse(
-        "<h1>De tapeo por Cádiz</h1>"
-        "<p>Guía de bares del casco antiguo. En obras.</p>"
-    )
+    contexto = {"bares": datos.listar_bares()}
+    return render(request, "bares/portada.html", contexto)
 
 
 def listado(request):
-    context = {"bares": BARES}
-    return render(request, "bares/listado.html", context)
+    contexto = {"bares": datos.listar_bares()}
+    return render(request, "bares/listado.html", contexto)
 
+def acerca(request):
+    return HttpResponse(
+        "<p>Esta guía la escribo yo para la actividad 1."
+        "Está hecha con Python y Django, y los datos de los bares son de mentira.</p>"
+    )
 
 def inspector(request):
     return HttpResponse(
@@ -61,10 +58,12 @@ def buscar(request):
 
 
 def detalle(request, pk):
-    for bar in BARES:
-        if bar["id"] == pk:
-            return render(request, "bares/detalle.html", {"bar": bar})
-    return HttpResponseNotFound("No hay ningún bar con ese identificador.")
+    bar = datos.obtener_bar(pk)
+    if bar is None:
+        return HttpResponseNotFound(
+            "No hay ningún bar con ese identificador."
+        )
+    return render(request, "bares/detalle.html", {"bar": bar})
 
 
 def plato(request, pk):
