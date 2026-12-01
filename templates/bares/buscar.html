@@ -1,31 +1,33 @@
 {% extends "base.html" %}
 
-{% block titulo %}Buscar - De tapeo por Cádiz{% endblock  %}
+{% block titulo %}Buscar — De tapeo por Cádiz{% endblock %}
 
 {% block contenido %}
     <h1>Buscar bares</h1>
     <form action="{% url 'buscar' %}" method="get">
-        <label for="q">Termino de búsqueda</label>
-        <input type="text" name="q" id="q" value="{{ q }}">
+        <label for="q">Término de búsqueda</label>
+        <input type="search" id="q" name="q" value="{{ q }}">
+        <label for="barrio">Barrio</label>
+        <select id="barrio" name="barrio">
+            <option value="">Todos los barrios</option>
+            {% for opcion in barrios %}
+                <option value="{{ opcion }}"{% if opcion == barrio %} selected{% endif %}>{{ opcion }}</option>
+            {% endfor %}
+        </select>
         <button type="submit">Buscar</button>
     </form>
 
-
-    {% if q %}
-    
-        <p>{{ resultado|length }} resultado{{ resultado|length|pluralize }} para {{ q }}</p>
-
+    {% if q or barrio %}
+        <p>{{ resultados|length }} resultado{{ resultados|length|pluralize }}{% if q %} para «{{ q }}»{% endif %}{% if barrio %} en {{ barrio }}{% endif %}.</p>
     {% else %}
-        <p>Mostrando los {{ resultado|length }} bares de la guia</p>
+        <p>Mostrando los {{ resultados|length }} bares de la guía.</p>
     {% endif %}
 
     <ul>
-        {% for bar in resultado %}
-            <li>
-                <a href="{% url 'detalle' bar.id %}">{{ bar.nombre }} — {{ bar.barrio }}</a>
-            </li>
+        {% for bar in resultados %}
+            <li><a href="{% url 'detalle' bar.id %}">{{ bar.nombre }}</a> — {{ bar.barrio }}</li>
         {% empty %}
-            <li>No hay bares (todavía).</li>
+            <li>Ningún bar coincide con la búsqueda.</li>
         {% endfor %}
     </ul>
-{% endblock  %}
+{% endblock %}

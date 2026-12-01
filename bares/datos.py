@@ -5,6 +5,7 @@ La persistencia real llega en T6.
 """
 
 import json
+import unicodedata
 from pathlib import Path
 
 RUTA_DATOS = Path(__file__).parent / "bares.json"
@@ -26,17 +27,26 @@ def obtener_bar(identificador: int) -> dict | None:
     return None
 
 
-def buscar_bares(termino: str) -> list[dict]:
-    """Devuelve los bares cuyo nombre contiene el término.
+def normalizar(texto: str) -> str:
+    """Prepara el texto para comparar sin mayúsculas ni tildes."""
+    letras = unicodedata.normalize("NFD", texto.casefold())
+    return "".join(letra for letra in letras if not unicodedata.combining(letra))
 
-    La comparación ignora mayúsculas y minúsculas.
-    """
-    termino = termino.casefold()
-    resultados = []
-    for bar in BARES:
-        if termino in bar["nombre"].casefold():
-            resultados.append(bar)
-    return resultados
+
+def listar_barrios() -> list[str]:
+    return sorted({bar["barrio"] for bar in BARES})
+
+
+def buscar_bares(termino: str, barrio: str = "") -> list[dict]:
+    """Filtra por barrio y busca el término en el nombre o la especialidad."""
+    candidatos = bares_por_barrio(barrio) if barrio else listar_bares()
+    if not termino:
+        return candidatos
+    termino = normalizar(termino)
+    return [
+        bar for bar in candidatos
+        if termino in normalizar(bar["nombre"]) or termino in normalizar(bar["especialidad"])
+    ]
 
 
 def bares_por_barrio(barrio: str) -> list[dict]:

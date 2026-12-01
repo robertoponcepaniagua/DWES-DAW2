@@ -10,7 +10,13 @@
         <a href="{% url 'portada' %}">De tapeo por Cádiz</a>
         <nav>
             <a href="{% url 'listado' %}">Bares</a>
+            <a href="{% url 'buscar' %}">Buscar</a>
         </nav>
+        <form action="{% url 'buscar' %}" method="get">
+            <label for="q-cabecera">Buscar en la guía</label>
+            <input type="search" id="q-cabecera" name="q" value="{{ q }}">
+            <button type="submit">Buscar</button>
+        </form>
     </header>
     <main>
         {% block contenido %}

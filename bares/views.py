@@ -37,23 +37,14 @@ def inspector(request):
 
 def buscar(request):
     termino = request.GET.get("q", "").strip()
-
-    if termino:
-        resultados = datos.buscar_bares(termino)
-    else:
-        resultados = datos.listar_bares()
-
-    contexto = {"resultado": resultados, "q": termino}
-
+    barrio = request.GET.get("barrio", "").strip()
+    contexto = {
+        "q": termino,
+        "barrio": barrio,
+        "barrios": datos.listar_barrios(),
+        "resultados": datos.buscar_bares(termino, barrio),
+    }
     return render(request, "bares/buscar.html", contexto)
-
-# def buscar(request):
-#     termino = request.GET.get("q", "").strip()
-#     if termino == "":
-#         return HttpResponse(
-#             "Escribe un término de búsqueda: /bares/buscar/?q=camarones"
-#         )
-#     return HttpResponse(f"Buscando «{escape(termino)}»...")
 
 
 def detalle(request, pk):
