@@ -2,6 +2,11 @@
 
 DESARROLLO WEB EN ENTORNO SERVIDOR - ROBERTO PONCE PANIAGUA 2DAW
 
+## Arrancar DJANGO
+```
+python manage.py runserver
+```
+
 ## Configurar el entorno virtual
 
 Desde la carpeta del proyecto, crea el entorno virtual la primera vez:
