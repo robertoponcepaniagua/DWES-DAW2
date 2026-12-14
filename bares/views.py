@@ -5,7 +5,7 @@ from . import datos
 
 UN_MES = 60 * 60 * 24 * 30
 
-BARRIOS = ("La Viña", "El Pópulo", "Santa María")
+BARRIOS = datos.listar_barrios()
 
 
 def portada(request):
@@ -33,7 +33,7 @@ def portada(request):
 
     respuesta.set_cookie(
         "visitas",
-        visitas,
+        str(visitas),
         max_age=UN_MES,
         httponly=True,
         samesite="Lax"
@@ -43,9 +43,7 @@ def portada(request):
 
 
 def listado(request):
-    contexto = {
-        "bares": datos.listar_bares()
-    }
+    contexto = {"bares": datos.listar_bares()}
     return render(request, "bares/listado.html", contexto)
 
 
@@ -75,7 +73,7 @@ def buscar(request):
     contexto = {
         "q": termino,
         "barrio": barrio,
-        "barrios": datos.listar_barrios(),
+        "barrios": BARRIOS,
         "resultados": datos.buscar_bares(termino, barrio),
     }
 
